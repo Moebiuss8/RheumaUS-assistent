@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Ambulatorio Ecografia - G.Pini - demo</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    :root {
+      --c-bg: #ffffff;
+      --c-panel: #f5f7f9;
+      --c-border: #d5dbe1;
+      --c-accent: #0ABAB5;
+      /* Tiffany Blue */
+      --c-accent-soft: #e6f1fa;
+      --c-danger: #c62828;
+      --c-warn: #f9a825;
+      --c-eco: #0ABAB5;
+      /* Tiffany Blue for eco */
+      --c-infil: #0ABAB5;
+      /* Tiffany Blue for infiltrazioni */
+      --c-text: #1a1d21;
+      --radius: 10px;
+      --fast: 0.15s;
+      font-family: Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--c-bg);
+      color: var(--c-text);
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      padding: 12px 20px;
+      background: var(--c-accent);
+      color: #fff;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: .5px;
+    }
+
+    main {
+      padding: 18px;
+      max-width: 1700px;
+      margin: 0 auto;
+    }
+
+    /*  Cambia colore intestazioni in Tiffany */
+    h2 {
+      margin: 34px 0 8px;
+      font-size: .95rem;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: #0ABAB5;
+    }
+
+    section.box {
+      background: var(--c-panel);
+      border: 1px solid var(--c-border);
+      padding: 16px 18px 20px;
+      border-radius: var(--radius);
+      margin-top: 12px;
+      position: relative;
+    }
+
+    .grid-2 {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+
+    label {
+      font-size: .7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 4px;
+      letter-spacing: .5px;
+    }
+
+    input[type=text],
+    input[type=number],
+    input[type=date],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--c-border);
+      border-radius: 6px;
+      background: #fff;
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .flex {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    button {
+      background: var(--c-accent);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 600;
+      letter-spacing: .5px;
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      transition: background var(--fast);
+    }
+
+    button.secondary {
+      background: #607d8b;
+    }
+
+    button.outline {
+      background: #fff;
+      color: var(--c-accent);
+      border: 1px solid var(--c-accent);
+    }
+
+    button:hover {
+      background: #089a94;
+    }
+
+    button.outline:hover {
+      background: var(--c-accent-soft);
+    }
+
+    .muted {
+      opacity: .65;
+      font-size: .65rem;
+    }
+
+    #omino-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      align-items: flex-start;
+      margin-top: 12px;
+    }
+
+    #figure-area {
+      position: relative;
+      width: 420px;
+      max-width: 100%;
+      background: linear-gradient(#fafafa, #f1f4f6);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Remove hover effect that moves or bounces the dots */
+    .joint {
+      cursor: pointer;
+      stroke: #333;
+      stroke-width: .6;
+    }
+
+    .joint:hover {
+      transform: none !important;
+    }
+
+    #logo {
+      position: absolute;
+      right: 10px;
+      top: 2px;
+      width: 80px;
+      height: auto;
+      margin: 0;
+      padding: 0;
+    }
+
+    #joint-panel {
+      flex: 1;
+      min-width: 340px;
+      background: var(--c-panel);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      max-width: 620px;
+    }
+
+    #joint-panel h3 {
+      margin: 0 0 8px;
+      font-size: .95rem;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .row select,
+    .row input {
+      flex: 1;
+    }
+
+    #legend {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: .6rem;
+      background: #fff;
+      border: 1px solid var(--c-border);
+      padding: 4px 6px;
+      border-radius: 4px;
+    }
+
+    .color-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid #222;
+    }
+
+    .c-tender {
+      background: var(--c-danger);
+    }
+
+    .c-swollen {
+      background: var(--c-warn);
+    }
+
+    .c-eco {
+      background: var(--c-eco);
+    }
+
+    .c-infil {
+      background: var(--c-infil);
+    }
+
+    .c-clear {
+      background: #fff;
+    }
+
+    #referto-area textarea {
+      min-height: 240px;
+      font-family: Arial, sans-serif;
+      line-height: 1.32;
+    }
+
+    #storico-list {
+      max-height: 320px;
+      overflow: auto;
+      border: 1px solid var(--c-border);
+      border-radius: 6px;
+      background: #fff;
+      margin-top: 10px;
+    }
+
+    .visit-item {
+      padding: 6px 8px;
+      border-bottom: 1px solid #e1e6ea;
+      cursor: pointer;
+      font-size: .7rem;
+    }
+
+    .visit-item:hover {
+      background: #eef6fc;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      background: var(--c-accent);
+      color: #fff;
+      border-radius: 10px;
+      font-size: .55rem;
+      letter-spacing: .5px;
+      margin-left: 4px;
+    }
+
+    .small-note {
+      font-size: .6rem;
+      opacity: .7;
+      margin-top: 4px;
+    }
+
+    fieldset {
+      border: 1px solid var(--c-border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 0 0 14px;
+    }
+
+    fieldset legend {
+      font-size: .65rem;
+      font-weight: 600;
+      padding: 0 6px;
+      letter-spacing: .5px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <img src="img/logo.jpg" alt="Logo" style="position: absolute; top: 20px; right: 20px; width: 110px;">
+
+    <h1>Ambulatorio Ecografia - G.Pini - demo</h1>
+  </header>
+  <!-- ANAGRAFICA -->
+  <h2>Anagrafica</h2>
+  <section class="box">
+    <label for="anagraficaRaw">Incolla anagrafica dal PDF:</label>
+    <textarea id="anagraficaRaw" placeholder="Esempio:
+Paziente ROSSI MARIO
+Nascita 12/05/1958 MILANO (MI)
+Residenza VIA ...
+Codice Fiscale RSSMRA58E12F205X
+Numero Accesso 2025/12345/1
+Telefono 3331234567"></textarea>
+    <div class="flex" style="margin-top:6px;">
+      <button type="button" onclick="parseAnagrafica()">Estrai dati</button>
+    </div>
+    <div class="grid-2" style="margin-top:14px;">
+      <div><label>Cognome</label><input id="cognome"></div>
+      <div><label>Nome</label><input id="nome"></div>
+      <div><label>Data nascita</label><input id="dataNascita" type="date"></div>
+      <div><label>Codice Fiscale</label><input id="cf"></div>
+      <div><label>Numero Accesso</label><input id="numeroAccesso"></div>
+      <div><label>Telefono</label><input id="telefono"></div>
+      <div><label>ID Paziente</label><input id="patientId" readonly></div>
+    </div>
+  </section>
+
+  <!-- CLINIMETRIA + ECO DEVICE -->
+  <h2>Clinimetria Globale & Parametri</h2>
+  <section class="box grid-2">
+    <div><label>Data visita</label><input id="dataVisita" type="date"></div>
+    <div><label>Data prossima visita</label><input id="dataProssima" type="date"></div>
+    <div><label>Dispositivo ecografo</label>
+      <select id="ecografo">
+        <option></option>
+        <option>Esaote MyLab 70</option>
+        <option>GE Logiq e10</option>
+        <option>Samsung RS85</option>
+      </select>
+    </div>
+    <div><label>Sonda</label>
+      <select id="sonda">
+        <option></option>
+        <option>Lineare 6–18 MHz</option>
+        <option>Lineare 5–15 MHz</option>
+        <option>Convex 2–6 MHz</option>
+      </select>
+    </div>
+    <div><label>VAS dolore (0-10)</label><input id="vas" type="number" min="0" max="10"></div>
+    <div><label>Dolore notturno</label><select id="doloreNotturno">
+        <option></option>
+        <option>No</option>
+        <option>Sì</option>
+      </select></div>
+    <div><label>PGA (0-10)</label><input id="pga" type="number" min="0" max="10"></div>
+    <div><label>PhGA (0-10)</label><input id="phga" type="number" min="0" max="10"></div>
+    <div><label>Kellgren-Lawrence</label><input id="kl" type="text"></div>
+    <div><label>CPPD radiografica</label><select id="cppdRx">
+        <option></option>
+        <option>No</option>
+        <option>Sospetta</option>
+        <option>Presente</option>
+      </select></div>
+    <div><label>WOMAC pain</label><input id="womacPain" type="number"></div>
+    <div><label>WOMAC stiffness</label><input id="womacStiff" type="number"></div>
+    <div><label>WOMAC function</label><input id="womacFunc" type="number"></div>
+    <div><label>EUROQoL-5D</label><input id="eq5d" type="text" placeholder="es. indice / descrizione"></div>
+    <div><label>Analgesici ultima settimana</label><input id="analgesici" type="text"></div>
+    <div><label>Altra diagnosi reumatologica</label><input id="altraDx" type="text"></div>
+    <div><label>Articolazione target</label><input id="targetJoint" type="text"></div>
+    <div><label>Eventi avversi</label><input id="eventiAvversi" type="text"></div>
+    <div><label>Inizio sintomi</label><input id="inizioSintomi" type="text" placeholder="es. 03/2024"></div>
+    <div><label>Data ultima Rx</label><input id="dataUltimaRx" type="text" placeholder="es. 04/2025"></div>
+    <div><label>K-L score (6–12 mesi precedenti)</label><input id="klPrecedente" type="text" placeholder="es. 2"></div>
+  </section>
+
+  <!-- MODALE ARTICOLAZIONE -->
+  <div id="modalArticolazione" style="display:none; position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:1000;
+  background:rgba(40,60,90,0.16);align-items:center;justify-content:center;">
+    <div
+      style="background:#fff;min-width:320px;max-width:95vw;padding:24px 18px 18px;border-radius:14px;box-shadow:0 8px 32px #0002;position:relative;">
+      <button type="button" id="btnCloseModalArt"
+        style="position:absolute;right:12px;top:8px;font-size:1.1rem;background:transparent;color:#222;border:none;cursor:pointer;">&times;</button>
+      <h3 id="modalArticolazioneTitle" style="margin:0 0 14px;"></h3>
+      <form id="formArticolazione" autocomplete="off">
+        <div class="row">
+          <label>Tender</label>
+          <select name="tender" required>
+            <option value=""></option>
+            <option value="No">No</option>
+            <option value="Sì">Sì</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>Swollen</label>
+          <select name="swollen" required>
+            <option value=""></option>
+            <option value="No">No</option>
+            <option value="Sì">Sì</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>GS (0–3)</label>
+          <select name="gs">
+            <option value=""></option>
+            <option value="0">0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>PD (0–3)</label>
+          <select name="pd">
+            <option value=""></option>
+            <option value="0">0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>Versamento (0–1)</label>
+          <select name="versamento">
+            <option value=""></option>
+            <option value="0">0</option>
+            <option value="1">1</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>Cisti di Baker (0–1)</label>
+          <select name="cisti">
+            <option value=""></option>
+            <option value="0">0</option>
+            <option value="1">1</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>Osteofiti (0–3)</label>
+          <select name="osteofiti">
+            <option value=""></option>
+            <option value="0">0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>Cartilagine (0–3)</label>
+          <select name="cartilagine">
+            <option value=""></option>
+            <option value="0">0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>Menischi (0–2)</label>
+          <select name="menischi">
+            <option value=""></option>
+            <option value="0">0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>CPPD (0–1)</label>
+          <select name="cppd">
+            <option value=""></option>
+            <option value="0">0</option>
+            <option value="1">1</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>Infiltrazione</label>
+          <select name="infiltrazione" id="fldModalInfiltrazione">
+            <option value=""></option>
+            <option value="No">No</option>
+            <option value="Sì">Sì</option>
+          </select>
+        </div>
+        <div id="modalInfiltrazioneDettagli" style="display:none;">
+          <div class="row">
+            <label>Tipo AI</label>
+            <select name="ai">
+              <option value=""></option>
+              <option>Basso PM</option>
+              <option>Medio PM</option>
+              <option>Alto PM</option>
+              <option>Cross-linkato</option>
+            </select>
+          </div>
+          <div class="row">
+            <label>Cortisone associato</label>
+            <select name="cortisone">
+              <option value=""></option>
+              <option>Nessuno</option>
+              <option>Triamcinolone acetonide</option>
+              <option>Triamcinolone esacetonide</option>
+            </select>
+          </div>
+          <div class="row">
+            <label>Volume (ml)</label>
+            <input name="volume" type="number" step="0.1" min="0">
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <button type="submit">Salva</button>
+          <button type="button" id="btnResetModalArt" class="outline">Reset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Responsive SVG OMINO (html6.svg) -->
+  <div id="omino-container" style="width: 100%; text-align: center; margin-top: 30px;">
+    <?xml version="1.0" encoding="UTF-8"?>
+    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xmpTPg="http://ns.adobe.com/xap/1.0/t/pg/"
+      xmlns:xmpMM="http://ns.adobe.com/xap/1.0/mm/" xmlns:xmpGImg="http://ns.adobe.com/xap/1.0/g/img/"
+      xmlns:xmpG="http://ns.adobe.com/xap/1.0/g/" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:x="adobe:ns:meta/"
+      xmlns:stEvt="http://ns.adobe.com/xap/1.0/sType/ResourceEvent#"
+      xmlns:stDim="http://ns.adobe.com/xap/1.0/sType/Dimensions#"
+      xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" version="1.1"
+      viewBox="0 0 227.491 404.924"
+      style="transform: scale(1); display: block; margin: 0 auto; transform-origin: top center;max-height: 550px; overflow: hidden;">
+      <!-- Generator: Adobe Illustrator 29.5.1, SVG Export Plug-In . SVG Version: 2.1.0 Build 141)  -->
+      <circle id="mtf1dx" class="joint" cx="100.502" cy="367.831" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" />
+      <circle id="mtf2dx" class="joint" cx="85.896" cy="363.912" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" />
+      <circle id="mtf3dx" class="joint" cx="76.351" cy="361.581" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" />
+      <circle id="mtf4dx" class="joint" cx="67.516" cy="359.354" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" />
+      <circle id="mtf5dx" class="joint" cx="58.502" cy="358.964" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" />
+      <circle id="pip1pdx" class="joint" cx="100.502" cy="378.823" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" />
+      <circle id="pip2pdx" class="joint" cx="85.896" cy="377.847" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" />
+      <circle id="pip3pdx" class="joint" cx="76.936" cy="373.216" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" />
+      <circle id="pip4pdx" class="joint" cx="68.516" cy="371.517" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" />
+      <circle id="pip5pdx" class="joint" cx="59.116" cy="368.746" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" />
+      <circle id="mtf1sx" class="joint" cx="128.28" cy="366.05" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" />
+      <circle id="mtf2sx" class="joint" cx="142.826" cy="362.131" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" />
+      <circle id="mtf3sx" class="joint" cx="152.416" cy="359.583" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" />
+      <circle id="mtf4sx" class="joint" cx="161.715" cy="357.662" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" />
+      <circle id="mtf5sx" class="joint" cx="170.715" cy="357.662" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" />
+      <circle id="pip1psx" class="joint" cx="128.791" cy="376.982" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" />
+      <circle id="pip2psx" class="joint" cx="142.388" cy="376.583" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" />
+      <circle id="pip3psx" class="joint" cx="151.418" cy="372.032" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" />
+      <circle id="pip4psx" class="joint" cx="159.938" cy="369.969" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" />
+      <circle id="pip5psx" class="joint" cx="168.857" cy="367.421" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" />
+      <circle id="tmt1dx" class="joint" data-joint="tmt1dx" cx="82.827" cy="309.253" r="5.968" fill="transparent"
+        stroke="#71a2af" stroke-miterlimit="10" onclick="openJointModal(this)" />
+      <circle id="tmt1sx" class="joint" data-joint="tmt1sx" cx="145.817" cy="309.253" r="5.968" fill="transparent"
+        stroke="#71a2af" stroke-miterlimit="10" onclick="openJointModal(this)" />
+      <circle id="cavigliadx" class="joint" data-joint="cavigliadx" cx="84.972" cy="276.389" r="5.968"
+        fill="transparent" stroke="#71a2af" stroke-miterlimit="10" onclick="openJointModal(this)" />
+      <circle id="cavigliasx" class="joint" data-joint="cavigliasx" cx="143.97" cy="276.389" r="5.968"
+        fill="transparent" stroke="#71a2af" stroke-miterlimit="10" onclick="openJointModal(this)" />
+      <circle id="ginocchiosx" class="joint" data-joint="ginocchiosx" cx="130.686" cy="239.421" r="5.968"
+        fill="transparent" stroke="#71a2af" stroke-miterlimit="10" onclick="openJointModal(this)" />
+      <circle id="ginocchiodx" class="joint" data-joint="ginocchiodx" cx="97.245" cy="239.421" r="5.968"
+        fill="transparent" stroke="#71a2af" stroke-miterlimit="10" onclick="openJointModal(this)" />
+      <circle id="ancadx" class="joint" data-joint="ancadx" cx="90.513" cy="153.173" r="5.968" fill="transparent"
+        stroke="#71a2af" stroke-miterlimit="10" onclick="openJointModal(this)" />
+      <circle id="ancasx" class="joint" data-joint="ancasx" cx="138.167" cy="153.173" r="5.968" fill="transparent"
+        stroke="#71a2af" stroke-miterlimit="10" onclick="openJointModal(this)" />
+      <circle id="gomitodx" class="joint" data-joint="gomitodx" cx="73.918" cy="130.071" r="5.968" fill="transparent"
+        stroke="#71a2af" stroke-miterlimit="10" onclick="openJointModal(this)" />
+      <circle id="gomitosx" class="joint" data-joint="gomitosx" cx="153.395" cy="130.071" r="5.968" fill="transparent"
+        stroke="#71a2af" stroke-miterlimit="10" onclick="openJointModal(this)" />
+      <circle id="sternoclavearedx" class="joint" data-joint="sternoclavearedx" cx="102.687" cy="79.657" r="6.529"
+        fill="transparent" stroke="#71a2af" stroke-miterlimit="10" onclick="openJointModal(this)" />
+      <circle id="sternoclavearesx" class="joint" data-joint="sternoclavearesx" cx="124.718" cy="79.657" r="6.529"
+        fill="transparent" stroke="#71a2af" stroke-miterlimit="10" onclick="openJointModal(this)" />
+      <circle id="atmdx" class="joint" data-joint="atmdx" cx="99.744" cy="45.033" r="6.018" fill="transparent"
+        stroke="#71a2af" stroke-miterlimit="10" onclick="openJointModal(this)" />
+      <circle id="atmsx" class="joint" data-joint="atmsx" cx="129.872" cy="45.033" r="6.018" fill="transparent"
+        stroke="#71a2af" stroke-miterlimit="10" onclick="openJointModal(this)" />
+      <circle id="acdx" class="joint" data-joint="acdx" cx="84.965" cy="74.454" r="4.001" fill="transparent"
+        stroke="#71a2af" stroke-miterlimit="10" onclick="openJointModal(this)" />
+      <circle id="acsx" class="joint" data-joint="acsx" cx="143.981" cy="74.454" r="4.001" fill="transparent"
+        stroke="#71a2af" stroke-miterlimit="10" onclick="openJointModal(this)" />
+      <circle id="spalladx" class="joint" data-joint="spalladx" cx="79.108" cy="87.866" r="7.651" fill="transparent"
+        stroke="#71a2af" stroke-miterlimit="10" onclick="openJointModal(this)" />
+      <circle id="spallasx" class="joint" data-joint="spallasx" cx="148.499" cy="87.995" r="7.651" fill="transparent"
+        stroke="#71a2af" stroke-miterlimit="10" onclick="openJointModal(this)" />
+      <circle id="polsodx" class="joint" cx="34.844" cy="176.965" r="5.693" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" onclick="openJointModal('polsodx')" />
+      <circle id="tmcpollicedx" class="joint" cx="51.684" cy="183.813" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" onclick="openJointModal('tmcpollicedx')" />
+      <circle id="mcp1dx" class="joint" data-joint="mcp1dx" onclick="openJointModal(this)" cx="60.366" cy="194.666"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="mcp2dx" class="joint" data-joint="mcp2dx" onclick="openJointModal(this)" cx="48.053" cy="213.149"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="mcp3dx" class="joint" data-joint="mcp3dx" onclick="openJointModal(this)" cx="37.424" cy="213.149"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="mcp4dx" class="joint" data-joint="mcp4dx" onclick="openJointModal(this)" cx="28.693" cy="209.795"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="mcp5dx" class="joint" data-joint="mcp5dx" onclick="openJointModal(this)" cx="18.822" cy="206.381"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="pip5dx" class="joint" data-joint="pip5dx" onclick="openJointModal(this)" cx="15.387" cy="216.625"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="pip4dx" class="joint" data-joint="pip4dx" onclick="openJointModal(this)" cx="26.659" cy="225.668"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="pip3dx" class="joint" data-joint="pip3dx" onclick="openJointModal(this)" cx="37.183" cy="229.227"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="pip2dx" class="joint" data-joint="pip2dx" onclick="openJointModal(this)" cx="50.682" cy="225.668"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="tmcpollicesx1" class="joint" cx="67.725" cy="203.614" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" onclick="openJointModal(this)" />
+      <circle id="dipdx2" class="joint" data-joint="dipdx2" onclick="openJointModal(this)" cx="51.972" cy="236.555"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="dipdx3" class="joint" data-joint="dipdx3" onclick="openJointModal(this)" cx="36.701" cy="240.937"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="dipdx4" class="joint" data-joint="dipdx4" onclick="openJointModal(this)" cx="26.178" cy="234.702"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="dipdx5" class="joint" data-joint="dipdx5" onclick="openJointModal(this)" cx="13.674" cy="225.668"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="polsosx" class="joint" cx="188.218" cy="176.965" r="5.693" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" onclick="openJointModal('polsosx')" />
+      <circle id="tmc__pollice_sx1" class="joint" cx="171.378" cy="183.813" r="3.919" fill="transparent"
+        stroke="#71a2af" stroke-miterlimit="10" onclick="openJointModal('tmc__pollice_sx1')" />
+      <circle id="mcp1sx" class="joint" data-joint="mcp1sx" onclick="openJointModal(this)" cx="162.697" cy="194.666"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="mcp2sx" class="joint" data-joint="mcp2sx" onclick="openJointModal(this)" cx="175.009" cy="213.149"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="mcp3sx" class="joint" data-joint="mcp3sx" onclick="openJointModal(this)" cx="185.639" cy="213.149"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="mcp4sx" class="joint" data-joint="mcp4sx" onclick="openJointModal(this)" cx="194.369" cy="209.795"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="mcp5sx" class="joint" data-joint="mcp5sx" onclick="openJointModal(this)" cx="204.241" cy="206.381"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="pip2sx" class="joint" data-joint="pip2sx" onclick="openJointModal(this)" cx="172.381" cy="225.668"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="pip3sx" class="joint" data-joint="pip3sx" onclick="openJointModal(this)" cx="185.879" cy="229.227"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="pip4sx" class="joint" data-joint="pip4sx" onclick="openJointModal(this)" cx="196.403" cy="225.668"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="pip5sx" class="joint" data-joint="pip5sx" onclick="openJointModal(this)" cx="207.675" cy="216.625"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="dipsx2" class="joint" data-joint="dipsx2" onclick="openJointModal(this)" cx="171.09" cy="236.555"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="dipsx3" class="joint" data-joint="dipsx3" onclick="openJointModal(this)" cx="186.361" cy="240.937"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="dipsx4" class="joint" data-joint="dipsx4" onclick="openJointModal(this)" cx="196.885" cy="234.702"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="dipsx5" class="joint" data-joint="dipsx5" onclick="openJointModal(this)" cx="209.389" cy="225.668"
+        r="3.919" fill="transparent" stroke="#71a2af" stroke-miterlimit="10" />
+      <circle id="tmcpollicesx2" class="joint" cx="155.337" cy="203.614" r="3.919" fill="transparent" stroke="#71a2af"
+        stroke-miterlimit="10" onclick="openJointModal(this)" />
+      <g id="BODY">
+        <g id="BODY1" data-name="BODY">
+          <g>
+            <path
+              d="M92.982,386.701c-.021.049-.032.101-.032.153l.005,4.684c.034.213.457,2.086,4.742,2.234,1.001.035,1.811.053,2.466.053,2.53,0,2.787-.265,3.027-.854.018-.045.037-.093.065-.144.395-.69,1.045-5.055.959-6.01-.029-.319-.432-3.088-5.666-3.088h-.183c-4.125.051-5.336,2.851-5.385,2.97l.002.002ZM98.377,384.532c3.814-.084,4.96,1.461,5.042,2.358.084.934-.603,5.096-.856,5.541-.048.083-.081.162-.112.238-.088.216-.187.459-4.726.304-3.553-.124-3.963-1.501-3.974-1.501q-.007,0,0,0v-4.531c.199-.399,1.342-2.37,4.627-2.41h0Z"
+              fill="#1d1d1b" />
+            <path
+              d="M82.067,387.922c-.106.068-.175.184-.183.31-.003.052-.083,1.279,0,2.282.095,1.148,1.185,2.711,3.94,3.333.355.08.682.115.98.115,2.101,0,2.851-1.735,2.859-1.756.017-.039.026-.081.03-.123l.248-3.3c.01-.14-.053-.274-.166-.355-3.981-2.849-7.672-.529-7.709-.506h0ZM88.902,391.949c-.144.285-.913,1.57-2.901,1.116-2.495-.562-3.26-1.91-3.319-2.618-.057-.688-.031-1.548-.011-1.951.702-.38,3.42-1.593,6.457.455l-.226,2.998h0Z"
+              fill="#1d1d1b" />
+            <path
+              d="M109.647,34.727c.203.085.438-.014.521-.219.084-.204-.014-.438-.219-.521-3.766-1.542-7.136.312-7.277.393-.192.108-.26.352-.152.544.073.131.209.205.349.205.066,0,.133-.017.195-.051.032-.018,3.183-1.741,6.583-.35h0Z"
+              fill="#1d1d1b" />
+            <path
+              d="M116.906,35.128c.065,0,.133-.017.194-.051.031-.018,3.186-1.741,6.583-.35.205.085.438-.014.521-.219.084-.204-.015-.438-.219-.521-3.766-1.542-7.136.313-7.277.393-.192.108-.261.352-.152.544.073.131.209.205.35.205h0Z"
+              fill="#1d1d1b" />
+            <path
+              d="M113.829,46.098c.703,0,1.475-.256,2.228-.973.159-.152.166-.406.013-.565-.151-.16-.404-.166-.565-.014-1.72,1.642-3.375.071-3.445.004-.158-.154-.411-.151-.565.006s-.153.41.004.564c.457.451,1.322.978,2.331.978h0Z"
+              fill="#1d1d1b" />
+            <path
+              d="M119.983,35.486c-2.004.182-2.838,1.669-2.872,1.732-.105.193-.035.435.157.541.062.034.128.05.192.05.141,0,.277-.074.351-.206.019-.033.346-.581,1.059-.965-.01.063-.038.12-.038.187,0,.679.553,1.232,1.232,1.232s1.232-.553,1.232-1.232c0-.145-.037-.28-.083-.41,1.034.319,1.768,1.058,1.778,1.068.153.157.406.16.565.007.158-.154.161-.407.008-.565-.064-.066-1.591-1.616-3.583-1.439h.002Z"
+              fill="#1d1d1b" />
+            <path
+              d="M108.398,36.825c0-.122-.036-.233-.07-.344.936.343,1.588.993,1.598,1.003.153.157.407.161.565.007.158-.154.161-.407.007-.565-.064-.066-1.605-1.625-3.582-1.439-2.004.182-2.838,1.669-2.873,1.732-.105.193-.035.435.158.541.061.034.127.05.192.05.141,0,.277-.074.351-.206.02-.036.395-.685,1.247-1.065-.023.094-.058.185-.058.286,0,.679.553,1.232,1.232,1.232s1.232-.553,1.232-1.232h0Z"
+              fill="#1d1d1b" />
+            <path
+              d="M115.637,52.299c-1.781.684-4.047,0-4.069-.009-.209-.062-.435.053-.5.264s.052.435.263.5c.068.021,1.147.35,2.46.35.685,0,1.432-.089,2.133-.358.206-.079.309-.311.229-.517-.079-.207-.307-.31-.517-.23h0Z"
+              fill="#1d1d1b" />
+            <path
+              d="M108.981,50.501c-.205.017-.366.189-.366.398,0,.221.179.4.4.4.078,0,.154-.019.382-.076.444-.111,1.482-.371,1.965-.264.118.026.254.061.405.099.582.149,1.374.352,2.189.352.34,0,.685-.036,1.02-.125,1.155-.309,3.302-.117,3.326-.114.224.024.414-.142.435-.362.02-.22-.142-.415-.362-.435-.092-.008-2.311-.207-3.604.138-.935.251-2.06-.038-2.805-.229-.16-.041-.304-.078-.429-.105-.586-.129-1.467.052-2.333.269-.103.026-.181.046-.223.054Z"
+              fill="#1d1d1b" />
+            <path
+              d="M108.858,342.248c-1.665-6.711-3.946-15.902-3.261-25.631.537-7.629.159-13.241-.174-18.193-.124-1.839-.241-3.577-.3-5.279-.165-4.708-.553-6.331-.792-6.892,2.026-5.295,1.365-13.965-.004-17.442-1.389-3.526-1.838-13.671-1.843-13.773-.009-.221-.185-.374-.417-.382-.221.009-.392.196-.382.417.018.422.459,10.381,1.897,14.031,1.297,3.294,1.932,11.859-.019,16.906-.055.069-.091.146-.096.226-.229.557-.483,1.081-.782,1.533-.122.184-.072.432.112.554.068.046.145.067.221.067.13,0,.257-.063.334-.18.169-.255.322-.535.47-.822.171.872.386,2.566.5,5.785.06,1.716.178,3.46.302,5.306.331,4.926.707,10.51.174,18.083-.693,9.855,1.604,19.118,3.283,25.881l.323,1.304c1.582,6.433,1.561,15.45.548,19.836-.951,4.122-1.448,9.547-1.33,14.511.119,5.004-.626,10.22-1.696,11.874-.239.369-.441.824-.656,1.306-.919,2.064-2.177,4.891-8.009,4.891h-.019c-3.711-.003-4.983-3.791-5.105-4.184-.031-.312-.317-3.272-.215-5.518.083-1.814.043-5.354.017-7.695-.009-.784-.016-1.419-.016-1.783,0-.65.428-1.504.881-2.408.455-.909.925-1.848,1.093-2.802.35-1.98-1.078-4.757-1.139-4.874-.102-.195-.344-.274-.54-.17-.196.102-.272.343-.17.539.007.014.374.73.683,1.654-.588-.15-1.21-.111-1.857.102.063-1.116.165-1.878.166-1.887.03-.219-.124-.42-.343-.45-.215-.027-.42.123-.45.343-.006.044-.146,1.088-.202,2.57-.084,2.258.04,5.365,1.078,7.466,0,.375.007.971.016,1.709.026,2.333.065,5.858-.016,7.649-.098,2.154.142,4.852.206,5.516-.403.543-2.287,2.925-4.335,3.014-2.433.108-4.161-1.595-4.98-2.413-.711-.711-.87-2.952-.872-3.773v-.003c0-.058.17-5.828.245-11.309.077-5.627.03-8.956-.141-9.896-.467-2.567-5.473-5.641-5.686-5.771-.189-.114-.435-.056-.55.134-.115.188-.055.435.134.55,1.365.831,4.98,3.392,5.314,5.229.111.611.224,2.798.128,9.741-.027,1.99-.067,4.016-.106,5.794-.512-.536-1.294-1.039-2.359-.863-1.863.306-2.999,1.37-3.046,1.415-.079.076-.124.181-.124.29v2.691c0,.097.035.19.099.263.016.019,1.236,1.381,3.325,1.381.594,0,1.261-.117,1.987-.4-.008.298-.014.517-.018.629-.129.2-.836,1.041-3.401.702-2.836-.379-4.036-4.472-4.162-4.933.004-.49.034-4.447.045-8.53.013-4.581-.003-7.547-.045-8.815-.116-3.476-3.776-5.734-3.932-5.828-.19-.114-.436-.054-.549.134-.115.189-.054.436.134.55.034.021,3.446,2.132,3.547,5.172.042,1.259.058,4.215.045,8.786-.004,1.383-.01,2.751-.016,3.975-.428-.062-3.534-.487-4.665.035-.142.065-.232.207-.232.363l.004,3.109c.005.034.129.845.982,1.395.511.329,1.16.493,1.943.493.317,0,.663-.037,1.023-.09-.624.33-1.603.558-3.11.231-3.119-.683-3.927-5.699-3.974-6.015.011-.356.126-4.046.217-7.336.077-2.796.112-4.373.112-4.961,0-1.812-1.397-5.487-1.457-5.643-.079-.206-.307-.308-.517-.231-.206.079-.31.311-.23.517.014.037,1.404,3.692,1.404,5.357,0,.581-.036,2.15-.112,4.939-.006.224-.012.45-.019.677-.639-.041-3.588-.152-4.44.013-.2.038-.561.189-.737.765-.283.925.046,2.729.833,3.515.944.942,2.789,1.256,4.028,1.256.054,0,.101-.003.153-.004-.009.306-.017.567-.023.757-1.297-.031-3.86-.315-4.811-1.399-3.079-3.516-3.818-9.639-3.972-11.432-.281-3.277-.159-8.004-.051-12.174l.052-2.084c.064-2.776.778-6.458,1.408-9.706.435-2.243.811-4.182.901-5.456.116-1.627.2-5.508.288-9.617.078-3.607.158-7.338.262-9.423.169-3.383,2.524-10.349,4.417-15.946.525-1.554,1.01-2.988,1.395-4.191,1.391-4.347,2.634-13.085,3.12-16.764,1.286,3.594,2.841,7.299,2.857,7.337.064.152.213.245.369.245.052,0,.104-.011.155-.031.204-.086.299-.32.213-.524-.017-.039-1.677-3.992-2.978-7.678-1.263-3.579.793-10.103,1.949-12.099,1.23-2.125,1.067-13.444,1.044-14.728-.004-.222-.229-.383-.407-.394-.221.004-.397.187-.393.407.061,3.427.01,12.678-.937,14.313-.978,1.69-2.873,7.166-2.369,11.183-.042.055-.075.116-.084.19-.016.128-1.574,12.896-3.302,18.297-.384,1.2-.868,2.631-1.392,4.18-1.908,5.645-4.283,12.669-4.457,16.163-.105,2.095-.186,5.831-.263,9.445-.088,4.099-.171,7.97-.286,9.577-.088,1.227-.459,3.143-.889,5.361-.635,3.278-1.356,6.995-1.422,9.838l-.052,2.083c-.108,4.191-.231,8.941.054,12.263.159,1.854.928,8.192,4.167,11.891,1.276,1.455,4.409,1.65,5.461,1.674.237,1.28,1.279,5.658,4.544,6.373,2.458.54,3.792-.229,4.44-.86.505,1.441,1.88,4.462,4.613,4.826,1.866.249,2.939-.068,3.543-.447.081,1.05.327,2.674,1.067,3.414.829.828,2.791,2.76,5.58,2.646,2.026-.087,3.8-1.925,4.597-2.893.59,1.33,2.228,4.1,5.615,4.104h.02c6.352,0,7.789-3.229,8.74-5.365.21-.473.392-.881.597-1.197,1.326-2.051,1.929-7.882,1.824-12.328-.117-4.9.373-10.251,1.31-14.312,1.029-4.457,1.11-13.45-.551-20.207l-.323-1.306h.002ZM63.243,377.44c-1.275.043-2.932-.309-3.639-1.016-.567-.566-.842-2.032-.633-2.714.045-.146.1-.209.124-.214.737-.143,3.839-.036,4.265.001-.041,1.445-.084,2.86-.116,3.942h0ZM71.986,384.159c-1.921.513-2.924.257-3.431-.062-.53-.331-.632-.792-.638-.792t0,0v-2.766c.879-.218,2.851-.059,3.997.109.032.005.064.006.096.003-.009,1.65-.019,2.946-.023,3.506v.002ZM80.388,387.139c-2.579,1.172-4.223-.134-4.634-.528v-2.345c.316-.254,1.215-.89,2.5-1.101,1.278-.209,2.034,1.072,2.199,1.389-.024,1.007-.046,1.892-.064,2.585h0ZM91.427,375.64c-.551-1.779-.64-3.993-.588-5.757,1.131-.477,1.855-.182,2.159-.025.138.609.207,1.237.112,1.776-.148.839-.592,1.725-1.021,2.582-.246.49-.484.967-.662,1.425h0Z"
+              fill="#1d1d1b" />
+            <path
+              d="M117.638,224.188c.188,1.694.825,3.83,1.501,6.091.916,3.067,1.954,6.543,2.016,9.495.035,1.644.115,2.996.186,4.189.153,2.599.264,4.476-.181,7.29-.663,4.203,1.559,15.817,1.653,16.311.037.19.204.324.393.324.024,0,.05-.003.075-.008.218-.042.359-.251.317-.469-.022-.119-2.29-11.969-1.647-16.033.457-2.9.339-4.913.188-7.463-.07-1.186-.149-2.529-.184-4.159-.065-3.06-1.119-6.591-2.05-9.706-.665-2.226-1.293-4.328-1.473-5.95-.185-1.66-.213-3.524-.242-5.498-.04-2.699-.082-5.491-.532-8.058-.727-4.162-3.056-16.433-3.281-17.617l.528-17.075c7.046-.365,11.111-6.839,11.283-7.12.115-.188.057-.435-.132-.55-.188-.115-.435-.056-.55.132-.041.066-4.155,6.636-10.998,6.767-6.864.119-11.94-6.725-11.99-6.794-.13-.178-.38-.217-.559-.087-.178.13-.217.38-.087.559.212.291,5.18,6.982,12.232,7.113l-.519,16.921c-.017.059-.026.121-.013.185,0,.003.004.02.007.035l-.006.186c-.025.133-2.539,13.364-3.301,17.716-.449,2.567-.491,5.359-.532,8.06-.029,1.974-.058,3.838-.242,5.497-.18,1.622-.808,3.724-1.473,5.949-.93,3.116-1.985,6.647-2.05,9.707-.035,1.631-.114,2.976-.184,4.162-.15,2.549-.269,4.562.189,7.46.642,4.064-1.625,15.913-1.647,16.033-.042.217.1.426.317.468.025.005.051.008.076.008.188,0,.355-.134.392-.325.095-.492,2.316-12.105,1.652-16.309-.444-2.813-.333-4.69-.18-7.287.07-1.194.15-2.547.185-4.192.062-2.952,1.101-6.429,2.017-9.495.675-2.262,1.313-4.397,1.501-6.091.188-1.697.217-3.58.247-5.573.04-2.669.082-5.429.52-7.933.586-3.345,2.208-11.945,2.939-15.821.756,3.996,2.303,12.201,2.872,15.451.438,2.504.479,5.263.52,7.931.03,1.994.059,3.877.247,5.574h0Z"
+              fill="#1d1d1b" />
+            <path
+              d="M148.645,145.266c1.081,3.908,8.044,14.87,10.212,17.789,2.214,2.979,8.03,15.376,8.259,16.899.029.198.2.34.395.34.021,0,.04-.001.061-.004.219-.033.369-.236.336-.455-.265-1.762-6.324-14.455-8.407-17.257-2.146-2.888-9.027-13.705-10.083-17.524-1.022-3.693-2.461-10.196-2.461-13.094,0-2.928-1.81-9.461-2.582-11.604-.506-1.405-1.05-2.811-1.347-3.568-.084-.214-.272-.345-.489-.394l-.196-17.941c.877-1.453,3.584-2.45,3.612-2.46.208-.075.315-.304.24-.512s-.304-.317-.512-.24c-.127.046-3.124,1.145-4.093,2.906-.168.305-.448.895-.81,1.657-1.41,2.975-4.712,9.941-6.687,10.185-.22.027-.375.227-.349.446.025.203.198.351.396.351.017,0,.033,0,.05-.003,2.225-.274,4.94-5.634,7.312-10.636.019-.041.036-.075.055-.115l.184,16.781c-.994,1.9-3.189,6.26-3.259,7.786-.068,1.496.467,9.009.755,13.045.068.948.122,1.714.153,2.181.155,2.325-2.59,10.736-4.022,12.329-.148.164-.135.417.029.565.163.147.417.134.564-.03,1.163-1.291,2.964-6.191,3.791-9.753.481,1.645,1.25,4.776,1.868,9.645.982,7.749,3.862,40.537.005,59.383l-3.85,18.811-.018.084.019.083c.016.068,1.523,6.923,1.202,11.104l-.007.088.03.082c.024.066,2.459,6.693,1.671,12.789-.028.22.126.42.345.448.018.003.035.004.052.004.198,0,.371-.147.396-.349.775-5.993-1.385-12.26-1.684-13.089.29-4.098-1.025-10.334-1.206-11.168l3.832-18.728c3.88-18.954.991-51.867.005-59.644-.907-7.161-2.114-10.557-2.343-11.157.096-.622.145-1.161.119-1.552-.031-.467-.086-1.234-.154-2.184-.286-4.021-.82-11.503-.754-12.953.051-1.105,1.61-4.458,3.096-7.312.307.787.79,2.046,1.244,3.304.735,2.041,2.533,8.54,2.533,11.333,0,2.973,1.456,9.571,2.49,13.307h.002Z"
+              fill="#1d1d1b" />
+            <path
+              d="M93.25,110.782c.017.002.033.003.049.003.199,0,.372-.148.396-.351.027-.219-.129-.419-.348-.446-1.974-.243-5.276-7.209-6.686-10.184-.362-.763-.642-1.353-.81-1.658-.969-1.762-3.965-2.86-4.093-2.906-.206-.075-.437.032-.512.24-.075.208.032.437.24.512.028.01,2.742,1.01,3.616,2.466l.277,18.313c-.21.053-.392.179-.475.389-.296.756-.84,2.163-1.347,3.567-.772,2.144-2.582,8.676-2.582,11.604,0,2.899-1.439,9.403-2.461,13.095-1.057,3.823-7.939,14.638-10.083,17.524-2.083,2.804-8.143,15.496-8.407,17.257-.249,1.653-.411,5.809-.417,5.985-.008.221.164.406.385.415h.016c.213,0,.391-.169.399-.384,0-.043.167-4.287.409-5.896.229-1.522,6.045-13.919,8.259-16.898,2.167-2.917,9.13-13.878,10.212-17.789,1.034-3.735,2.489-10.333,2.489-13.308,0-2.791,1.799-9.291,2.535-11.332.453-1.258.937-2.518,1.244-3.304,1.486,2.854,3.045,6.207,3.095,7.311.066,1.45-.468,8.938-.754,12.959-.067.946-.122,1.711-.153,2.177-.026.39.023.928.119,1.548-.227.594-1.436,3.991-2.345,11.16-.986,7.776-3.875,40.688.005,59.644l3.833,18.728c-.182.834-1.497,7.07-1.207,11.168-.299.829-2.459,7.096-1.684,13.089.026.201.198.349.396.349.017,0,.034,0,.052-.004.219-.028.374-.229.345-.448-.788-6.096,1.646-12.723,1.671-12.789l.031-.082-.007-.088c-.322-4.182,1.186-11.036,1.202-11.104l.019-.084-3.867-18.894c-3.858-18.848-.978-51.634.005-59.383.617-4.873,1.387-8.004,1.868-9.649.826,3.562,2.628,8.465,3.79,9.757.147.164.4.177.565.03.164-.148.178-.401.03-.565-1.434-1.593-4.178-10.004-4.023-12.329l.153-2.173c.288-4.039.824-11.556.755-13.053-.069-1.527-2.271-5.896-3.263-7.794l-.258-17.051c.004.007.006.014.01.021,2.371,5.002,5.087,10.362,7.311,10.636h0Z"
+              fill="#1d1d1b" />
+            <path
+              d="M49.067,174.363c.055.026.112.038.169.038.151,0,.295-.085.363-.23.059-.126,5.905-12.618,7.513-14.788,1.335-1.802,1.782-6.513,2.108-9.953.097-1.018.182-1.924.277-2.607.413-2.972,2.227-10.436,3.518-13.34,1.261-2.836,5.111-5.669,5.15-5.697l.145-.106.018-.178c.004-.042.423-4.244,1.478-9.113,1.157-5.343,2.292-12.412,2.727-15.204.253-1.628.122-3.687-.031-6.07-.2-3.119-.448-7,.115-11.265.785-5.95,5.46-7.848,8.875-9.233.695-.282,1.345-.549,1.887-.821.915-.081,11.729-.98,19.845,1.068.033.008.066.012.099.012.179,0,.342-.121.387-.302.054-.214-.076-.432-.29-.486-6.521-1.646-14.724-1.422-18.333-1.214,4.727-2.632,16.169-9.302,18.909-10.902v6.48c0,.221.179.4.4.4s.4-.179.4-.4v-14.441c1.722,2.174,4.415,4.065,8.727,4.454l1.279-.025c3.546-.446,5.944-1.847,7.592-3.563v13.576c0,.221.18.4.4.4s.4-.179.4-.4v-7.384c2.857,1.683,14.751,8.684,19.618,11.411-2.126-.038-5.25.142-6.935.255-3.418.229-9.601.786-12.595,1.945-.206.08-.309.312-.229.518.062.158.213.255.373.255.048,0,.097-.008.145-.027,4.822-1.867,19.026-2.344,20.794-2.096.035.018.079.042.111.058.556.285,1.241.563,1.967.858,3.414,1.386,8.09,3.284,8.875,9.233.562,4.264.314,8.145.115,11.263-.152,2.385-.284,4.444-.031,6.073.436,2.795,1.572,9.873,2.728,15.204,1.056,4.869,1.474,9.07,1.478,9.112l.018.178.146.106c.038.028,3.89,2.861,5.15,5.697,1.288,2.901,3.104,10.367,3.517,13.341.096.684.182,1.594.278,2.614.326,3.437.773,8.144,2.106,9.945,1.597,2.155,4.291,9.572,4.318,9.647.059.163.212.264.376.264.045,0,.091-.007.136-.024.208-.075.315-.304.24-.512-.112-.309-2.762-7.602-4.428-9.851-1.2-1.622-1.635-6.201-1.952-9.544-.099-1.035-.187-1.956-.282-2.649-.42-3.016-2.266-10.6-3.579-13.556-1.22-2.743-4.523-5.349-5.266-5.911-.092-.853-.531-4.677-1.475-9.027-1.149-5.311-2.284-12.369-2.718-15.158-.24-1.542-.111-3.561.038-5.898.202-3.153.452-7.077-.12-11.418-.847-6.411-5.974-8.493-9.367-9.87-.709-.288-1.379-.56-1.902-.829-2.846-1.46-19.672-11.372-21.646-12.536v-6.096c0-.028-.01-.052-.016-.078,2.013-2.601,2.606-5.634,2.912-7.22.04-.204.074-.381.105-.526.444-2.032.861-2.701,2.347-3.765,1.357-.971,1.486-3.674,1.589-5.846.03-.633.058-1.211.113-1.663.096-.755-.049-1.353-.428-1.775-.259-.289-.578-.433-.839-.505,2.188-10.184-2.826-15.946-5.825-17.584-3.393-1.851-11.325-3.294-19.275.317-7.274,3.306-5.587,15.133-5.124,17.71-.33.036-.75.149-1.074.462-.378.365-.534.896-.462,1.578l.063.641c.301,3.171.746,6.637,2.233,7.625,1.491.991,1.632,1.202,2.149,3.233.037.143.077.318.123.519.273,1.19.814,3.498,2.216,5.726,0,.01-.006.019-.006.03v8.125c-1.954,1.141-18.062,10.543-20.902,12-.524.269-1.194.541-1.903.829-3.393,1.377-8.521,3.459-9.366,9.87-.573,4.343-.322,8.268-.121,11.421.149,2.337.279,4.355.039,5.896-.434,2.784-1.566,9.835-2.719,15.158-.942,4.349-1.382,8.173-1.473,9.027-.742.562-4.047,3.168-5.267,5.911-1.315,2.959-3.16,10.542-3.578,13.555-.096.692-.184,1.611-.281,2.642-.317,3.346-.751,7.929-1.954,9.552-1.656,2.235-7.354,14.409-7.595,14.926-.094.2-.007.438.193.532l-.003-.004ZM102.565,48.987c-.047-.208-.089-.39-.127-.538-.543-2.13-.756-2.555-2.482-3.702-1.293-.859-1.704-5.187-1.879-7.034l-.063-.648c-.044-.423.029-.731.22-.917.214-.209.568-.256.794-.256.064,0,.118.004.156.009.133.015.258-.03.347-.125.088-.095.125-.227.099-.354-.029-.139-2.842-13.923,4.58-17.295,7.629-3.468,15.434-2.05,18.561-.343,2.855,1.559,7.645,7.144,5.335,17.121-.05.215.084.43.3.48.038.009.076.013.111.01.083.004.465.038.71.316.214.242.289.624.226,1.136-.059.469-.088,1.068-.119,1.724-.09,1.894-.213,4.487-1.256,5.233-1.633,1.17-2.181,2.043-2.662,4.245-.033.15-.068.334-.109.545-.525,2.724-1.922,9.961-10.561,11.05l-1.193.023c-8.717-.789-10.364-7.974-10.985-10.679h-.003Z"
+              fill="#1d1d1b" />
+            <path
+              d="M56.236,243.234c.384-2.563-1.488-29.975-1.648-31.413-.163-1.471-.736-8.538-.497-10.213.124-.866.482-1.521.983-1.799.356-.198.768-.195,1.223.004.983.434,3.848,3.553,8.515,9.271.932,1.142,5.46,5.36,7.395,5.408,1.786.04,3.805-.919,3.956-2.423.117-1.162-.979-3.522-2.015-5.645l-.168-.345c-.267-.549-.575-1.26-.898-2.004-.539-1.241-1.095-2.524-1.59-3.384-.461-.8-1.64-2.122-2.888-3.522-.961-1.078-1.955-2.192-2.67-3.122-1.63-2.119-5.22-5.653-6.891-7.225-2.099-1.977-5.563-6.02-7.919-8.769-5.481-6.399-5.188-10.883-5.185-10.927.018-.22-.146-.413-.365-.432-.227-.018-.413.143-.432.363-.017.194-.351,4.832,5.438,11.59,2.441,2.849,5.785,6.751,7.915,8.757,1.331,1.252,5.146,4.975,6.806,7.131.732.953,1.736,2.078,2.707,3.167,1.22,1.368,2.372,2.661,2.792,3.389.473.821,1.021,2.083,1.55,3.303.328.756.642,1.478.912,2.035l.169.347c.663,1.356,2.042,4.181,1.938,5.213-.094.931-1.583,1.69-3.141,1.704-1.403-.035-5.641-3.701-6.794-5.115-4.948-6.062-7.666-8.99-8.812-9.496-.688-.304-1.355-.294-1.935.027-.722.4-1.228,1.27-1.387,2.386-.253,1.772.322,8.87.494,10.414.173,1.555,2.011,28.811,1.652,31.206-.318,2.121-2.105,2.257-3.224,2.342-.782.054-2.526-.38-3.438-2.483-.915-2.11-2.386-10.58-2.817-13.594-.409-2.861-2.866-16.136-2.89-16.27-.037-.197-.213-.337-.413-.326-.2.01-.362.165-.379.365-.029.333-2.892,33.334-3.376,35.636-.315,1.498-1.153,2.371-2.489,2.595-.57.096-2.369.149-3.113-.817-.542-.707-1.163-2.256-1.279-4.48-.111-2.142.816-33.724.826-34.042.006-.213-.156-.394-.369-.41-.204-.024-.401.137-.428.349,0,0-3.63,28.711-3.794,29.989-.153,1.183-1.075,2.308-1.481,2.478-.512.215-1.576.666-2.417.021-.859-.66-1.376-3.23-1.288-6.396.082-2.934,1.104-31.84,1.114-32.132.007-.197-.132-.371-.327-.407-.191-.03-.386.075-.451.264-.148.432-3.638,10.589-4.05,12.068-.445,1.6-4.341,12.906-5.488,14.244-.614.717-1.291.941-1.75,1.003-.554.076-1.006-.062-1.192-.222-.446-.382-.686-.928-.855-1.946-.134-.975,2.234-15.67,2.967-19.159.25-1.195.501-3.189.792-5.498.3-2.383.64-5.084,1.081-7.776.833-5.091,1.459-8.591,1.969-11.013,1.351-6.416,3.63-11.985,4.547-14.082,1.215-2.776-1.063-7.557-1.161-7.759-.097-.2-.334-.28-.534-.187-.199.096-.282.335-.187.534.022.046,2.216,4.651,1.148,7.091-.927,2.119-3.231,7.75-4.598,14.237-.512,2.435-1.14,5.946-1.975,11.049-.443,2.706-.784,5.415-1.085,7.805-.289,2.291-.538,4.27-.782,5.434-.618,2.944-3.161,18.322-2.973,19.453.147.885.386,1.791,1.124,2.424.406.349,1.103.509,1.819.407.597-.08,1.472-.366,2.25-1.275,1.317-1.537,5.283-13.228,5.651-14.55.278-1.001,2.062-6.251,3.163-9.474-.257,7.296-.952,27.043-1.02,29.444-.077,2.755.303,6.055,1.601,7.053,1.209.93,2.666.313,3.285.052.636-.265,1.712-1.676,1.894-3.083.106-.83,1.675-13.232,2.762-21.825-.271,9.623-.666,24.394-.589,25.879.106,2.046.646,3.887,1.443,4.927.718.935,2.033,1.184,3.032,1.184.326,0,.619-.026.847-.064,2.11-.353,2.873-1.945,3.141-3.22.412-1.957,2.412-24.539,3.133-32.785.752,4.103,2.062,11.317,2.35,13.329.337,2.358,1.852,11.438,2.875,13.799,1.088,2.512,3.173,3.045,4.285,2.958,1.044-.079,3.491-.265,3.903-3.016v-.003Z"
+              fill="#1d1d1b" />
+            <path
+              d="M210.054,211.617c-.244-1.164-.493-3.143-.782-5.434-.301-2.39-.642-5.099-1.085-7.805-.526-3.218-1.305-7.865-1.975-11.049-1.367-6.491-3.671-12.119-4.599-14.237-1.067-2.44,1.127-7.045,1.149-7.091.096-.199.013-.438-.187-.534-.197-.095-.438-.013-.534.187-.098.202-2.376,4.983-1.161,7.759.917,2.096,3.196,7.663,4.548,14.082.667,3.168,1.442,7.803,1.969,11.013.44,2.692.78,5.393,1.081,7.776.29,2.309.542,4.303.792,5.498.732,3.487,3.101,18.183,2.967,19.158-.17,1.02-.41,1.565-.856,1.947-.168.146-.56.277-1.054.236-.406-.03-1.19-.204-1.888-1.017-1.098-1.283-4.744-13.43-5.404-15.813-.413-1.484-2.703-10.131-2.703-10.131-.051-.192-.232-.321-.436-.295-.198.025-.349.192-.352.392-.004.289-.39,28.866-.308,31.81.087,3.166-.431,5.737-1.287,6.396-.84.645-1.904.195-2.492-.052-.332-.139-1.253-1.264-1.406-2.446-.165-1.278-3.795-29.989-3.795-29.989-.026-.211-.191-.368-.428-.349-.213.017-.375.197-.368.41.009.318.936,31.9.824,34.042-.114,2.224-.735,3.772-1.278,4.479-.744.968-2.542.915-3.112.818-1.337-.224-2.175-1.097-2.49-2.595-.484-2.302-3.347-35.303-3.376-35.636-.018-.2-.18-.355-.379-.365-.241-.01-.377.131-.413.326-.024.134-2.48,13.408-2.89,16.27-.432,3.013-1.902,11.481-2.817,13.594-.911,2.102-2.63,2.549-3.491,2.479-1.067-.081-2.854-.218-3.172-2.338-.359-2.395,1.479-29.65,1.652-31.206.172-1.544.747-8.644.493-10.414-.159-1.116-.665-1.985-1.387-2.386-.578-.322-1.248-.332-1.935-.027-1.132.499-3.932,3.517-8.811,9.496-1.155,1.414-5.395,5.08-6.796,5.115h-.106c-1.512,0-2.942-.796-3.033-1.705-.104-1.034,1.276-3.859,1.94-5.218l.167-.342c.269-.556.581-1.274.907-2.026.531-1.224,1.08-2.489,1.554-3.312.42-.729,1.572-2.022,2.793-3.391.97-1.088,1.974-2.213,2.706-3.165,1.659-2.158,5.475-5.879,6.805-7.131,2.129-2.005,5.473-5.908,7.978-8.831,5.726-6.684,5.391-11.322,5.374-11.517-.02-.22-.232-.38-.432-.363-.22.019-.383.212-.365.432.004.044.297,4.528-5.248,11.001-2.292,2.676-5.757,6.719-7.855,8.695-1.67,1.572-5.259,5.104-6.891,7.226-.715.929-1.708,2.043-2.668,3.121-1.249,1.4-2.429,2.723-2.89,3.523-.496.862-1.055,2.149-1.595,3.393-.321.741-.628,1.448-.893,1.995l-.166.34c-1.038,2.124-2.135,4.486-2.019,5.649.15,1.505,2.199,2.476,3.956,2.423,1.934-.048,6.463-4.267,7.396-5.408,4.666-5.717,7.53-8.836,8.514-9.271.455-.201.868-.203,1.225-.004.501.278.859.934.983,1.799.239,1.673-.334,8.742-.497,10.213-.16,1.438-2.033,28.85-1.648,31.413.412,2.751,2.858,2.937,3.954,3.02,1.054.098,3.146-.45,4.234-2.962,1.022-2.362,2.537-11.44,2.874-13.799.288-2.012,1.599-9.226,2.351-13.329.722,8.246,2.721,30.828,3.133,32.785.269,1.274,1.031,2.867,3.141,3.22.228.038.521.064.847.064.999,0,2.314-.25,3.033-1.185.798-1.041,1.337-2.882,1.442-4.926.077-1.485-.318-16.257-.588-25.88,1.087,8.594,2.655,20.996,2.763,21.826.182,1.407,1.256,2.818,1.963,3.113.55.231,2.006.847,3.216-.082,1.295-.997,1.675-4.297,1.599-7.053-.064-2.365.174-21.455.271-28.859.708,2.666,1.699,6.392,1.957,7.319.04.143,4.167,14.482,5.568,16.12.656.765,1.521,1.225,2.434,1.294.65.049,1.267-.109,1.636-.427.739-.633.978-1.538,1.125-2.424.189-1.134-2.354-16.51-2.973-19.453v.005Z"
+              fill="#1d1d1b" />
+            <path
+              d="M174.156,351.892c-.065-2.844-.785-6.56-1.421-9.838-.43-2.22-.802-4.136-.889-5.362-.116-1.611-.203-5.676-.288-9.605-.077-3.603-.157-7.327-.262-9.418-.175-3.492-2.549-10.515-4.456-16.157-.524-1.551-1.008-2.983-1.393-4.185-1.729-5.4-3.286-18.169-3.302-18.297-.009-.072-.043-.133-.086-.188.505-4.017-1.391-9.495-2.37-11.185-.946-1.636-.996-10.887-.935-14.313.004-.221-.173-.403-.394-.407-.23.02-.403.173-.407.394-.022,1.283-.187,12.603,1.043,14.728,1.156,1.996,3.213,8.521,1.95,12.099-1.302,3.686-2.962,7.639-2.979,7.678-.085.204.011.438.214.524.051.021.104.031.155.031.156,0,.305-.093.369-.245.016-.039,1.572-3.745,2.857-7.339.485,3.678,1.729,12.418,3.12,16.766.386,1.204.871,2.641,1.396,4.196,1.892,5.596,4.245,12.561,4.415,15.941.104,2.079.184,5.798.261,9.395.089,4.122.173,8.015.289,9.646.092,1.274.467,3.213.902,5.458.629,3.247,1.343,6.928,1.407,9.704l.052,2.084c.107,4.17.23,8.896-.051,12.174-.154,1.793-.895,7.918-3.973,11.432-.951,1.085-3.518,1.371-4.811,1.4-.006-.191-.014-.451-.023-.758.052.001.098.004.153.004,1.24,0,3.084-.313,4.027-1.256.788-.786,1.116-2.59.834-3.515-.177-.575-.538-.727-.737-.765-.853-.166-3.802-.053-4.441-.013-.006-.227-.013-.453-.019-.677-.074-2.749-.11-4.364-.11-4.939,0-1.665,1.389-5.32,1.403-5.357.078-.206-.024-.438-.231-.517-.206-.076-.437.025-.517.231-.059.155-1.456,3.83-1.456,5.643,0,.59.036,2.167.112,4.961.091,3.252.204,6.901.217,7.328-.036.249-.833,5.335-3.974,6.022-1.508.329-2.488.1-3.112-.231.361.054.707.091,1.024.091.783,0,1.433-.165,1.943-.493.853-.55.978-1.36.986-1.451v-3.053c0-.156-.091-.298-.232-.363-1.132-.522-4.238-.096-4.665-.035-.007-1.224-.013-2.592-.016-3.975-.013-4.505.003-7.543.044-8.786.102-3.04,3.514-5.15,3.549-5.172.188-.114.248-.36.134-.55-.114-.187-.36-.249-.549-.134-.156.094-3.816,2.353-3.933,5.828-.043,1.271-.058,4.237-.046,8.815.011,4.089.041,8.053.045,8.533-.133.485-1.336,4.552-4.161,4.93-2.6.35-3.289-.524-3.401-.7-.003-.112-.009-.331-.017-.63.727.283,1.393.4,1.987.4,2.088,0,3.309-1.362,3.325-1.381.063-.072.099-.166.099-.263v-2.691c0-.109-.045-.214-.124-.29-.048-.045-1.184-1.109-3.047-1.415-1.064-.177-1.845.326-2.358.862-.039-1.779-.079-3.804-.106-5.793-.097-6.942.017-9.129.128-9.741.335-1.838,3.95-4.398,5.314-5.229.188-.115.248-.361.134-.55-.115-.188-.359-.246-.55-.134-.213.13-5.219,3.203-5.686,5.771-.172.94-.219,4.27-.142,9.896.034,2.455.087,4.963.134,6.995h0c.058,2.486.11,4.251.112,4.309,0,.815-.16,3.067-.872,3.78-.818.817-2.515,2.505-4.98,2.413-2.051-.089-3.936-2.477-4.336-3.016.064-.668.304-3.363.206-5.514-.081-1.791-.042-5.316-.016-7.649.008-.738.015-1.335.016-1.71,1.038-2.1,1.162-5.207,1.078-7.465-.056-1.482-.195-2.526-.201-2.57-.03-.221-.236-.368-.45-.343-.219.029-.372.231-.343.45.002.009.102.771.166,1.886-.643-.211-1.263-.245-1.861-.092.31-.928.679-1.649.686-1.663.103-.196.026-.438-.17-.539-.197-.104-.437-.026-.539.17-.062.117-1.489,2.894-1.14,4.874.168.954.639,1.894,1.094,2.802.452.904.88,1.758.88,2.408,0,.364-.007.999-.016,1.783-.026,2.342-.066,5.881.017,7.695.103,2.256-.186,5.231-.215,5.521-.127.408-1.402,4.178-5.104,4.181h-.02c-5.832,0-7.09-2.826-8.009-4.891-.215-.481-.418-.937-.656-1.306-1.07-1.655-1.815-6.87-1.696-11.874.119-4.963-.378-10.388-1.33-14.511-1.012-4.385-1.033-13.401.549-19.836l.321-1.299c1.679-6.764,3.978-16.027,3.285-25.886-.533-7.575-.158-13.158.174-18.084.124-1.846.241-3.589.301-5.305.114-3.239.331-4.932.497-5.792.149.289.303.571.474.829.076.116.204.18.333.18.076,0,.153-.021.221-.067.185-.122.234-.37.112-.554-2.989-4.511-2.36-14.948-.896-18.664,1.438-3.65,1.879-13.609,1.896-14.031.01-.221-.161-.408-.382-.417-.214.01-.408.161-.417.382-.005.103-.453,10.247-1.842,13.773-1.37,3.476-2.032,12.147-.005,17.443-.239.561-.626,2.183-.791,6.891-.06,1.702-.177,3.439-.301,5.278-.333,4.952-.71,10.564-.174,18.194.685,9.731-1.598,18.925-3.263,25.637l-.322,1.3c-1.661,6.759-1.579,15.751-.551,20.207.938,4.062,1.427,9.412,1.311,14.312-.106,4.445.496,10.277,1.823,12.328.205.316.387.725.597,1.196.951,2.138,2.388,5.366,8.74,5.366h.02c3.388-.004,5.025-2.773,5.615-4.103.798.967,2.57,2.805,4.597,2.892,2.811.133,4.751-1.817,5.581-2.646.739-.74.985-2.363,1.067-3.414.604.379,1.677.695,3.542.447,2.732-.364,4.106-3.385,4.612-4.826.648.631,1.98,1.396,4.441.86,3.264-.715,4.306-5.093,4.543-6.373,1.053-.023,4.186-.219,5.461-1.674,3.238-3.697,4.009-10.036,4.168-11.891.285-3.321.162-8.071.054-12.263l-.053-2.082h.009ZM135.68,374.215c-.43-.857-.873-1.743-1.021-2.582-.095-.538-.027-1.166.112-1.775.301-.156,1.025-.453,2.16.024.052,1.765-.038,3.978-.588,5.757-.179-.458-.417-.935-.662-1.425h-.001ZM147.382,387.139c-.018-.693-.041-1.58-.064-2.588.168-.325.907-1.596,2.199-1.386,1.284.211,2.184.847,2.499,1.101v2.345c-.411.394-2.056,1.7-4.633.528h-.001ZM155.761,380.654c.031.002.063.002.096-.003,1.146-.167,3.118-.325,3.998-.109l.004,2.705c-.003.021-.091.507-.643.852-.506.317-1.507.576-3.433.062-.004-.56-.013-1.855-.022-3.506h0ZM164.41,373.497c.421-.037,3.525-.143,4.266-.001.024.005.079.067.124.214.209.681-.066,2.147-.633,2.714-.708.707-2.365,1.057-3.64,1.015-.033-1.082-.075-2.497-.117-3.942Z"
+              fill="#1d1d1b" />
+            <path
+              d="M123.555,386.819c-.086.956.564,5.32.959,6.01.029.051.048.099.066.144.24.589.496.854,3.026.854.655,0,1.465-.018,2.466-.053,4.285-.148,4.709-2.021,4.748-2.298v-4.62c0-.053-.012-.104-.032-.153-.05-.119-1.261-2.919-5.385-2.97h-.183c-5.233,0-5.637,2.769-5.666,3.088v-.002ZM129.394,384.532c3.29.04,4.432,2.018,4.627,2.413l.006,4.456c-.003.015-.354,1.446-3.981,1.572-4.538.155-4.637-.088-4.725-.304-.03-.076-.064-.155-.111-.238-.255-.445-.942-4.606-.857-5.541.08-.885,1.199-2.359,4.873-2.359h.169,0Z"
+              fill="#1d1d1b" />
+            <path
+              d="M137.993,388.428c-.114.081-.177.216-.166.355l.248,3.3c.003.042.013.084.029.124.008.02.759,1.755,2.86,1.755.299,0,.625-.035.98-.115,2.756-.622,3.845-2.185,3.94-3.333.002-.022.126-2.275-.105-2.526-.022-.025-.049-.047-.077-.065-.036-.024-3.729-2.344-7.71.506h0ZM145.089,390.447c-.06.708-.824,2.056-3.319,2.618-1.991.454-2.761-.835-2.902-1.116l-.226-2.998c3.038-2.05,5.757-.835,6.458-.455.019.39.048,1.245-.011,1.951h0Z"
+              fill="#1d1d1b" />
+          </g>
+        </g>
+      </g>
+      <metadata>
+    </svg>
+
+    </style>
+    <!-- Pannello articolazioni (sotto l'omino) -->
+    <div id="joint-panel">
+      <h3 id="jointPanelTitle">Seleziona una articolazione</h3>
+      <div id="jointFields" style="display:none;">
+        <div class="row">
+          <label>Dolorabilità (Tender)</label>
+          <select id="fldTender">
+            <option></option>
+            <option>No</option>
+            <option>Sì</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>Tumefazione (Swollen)</label>
+          <select id="fldSwollen">
+            <option></option>
+            <option>No</option>
+            <option>Sì</option>
+          </select>
+        </div>
+        <div class="row">
+          <label>Ecografia eseguita?</label>
+          <select id="fldEco">
+            <option></option>
+            <option>No</option>
+            <option>Sì</option>
+          </select>
+        </div>
+        <div id="ecoDetails" style="display:none;">
+          <div class="row">
+            <label>GS (0-3)</label><select id="fldGS">
+              <option></option>
+              <option>0</option>
+              <option>1</option>
+              <option>2</option>
+              <option>3</option>
+            </select>
+          </div>
+          <div class="row">
+            <label>PD (0-3)</label><select id="fldPD">
+              <option></option>
+              <option>0</option>
+              <option>1</option>
+              <option>2</option>
+              <option>3</option>
+            </select>
+          </div>
+          <div class="row">
+            <label>Versamento (0-1)</label><select id="fldVers">
+              <option></option>
+              <option>0</option>
+              <option>1</option>
+            </select>
+          </div>
+          <div class="row">
+            <label>CPPD (0-1)</label><select id="fldCPPD">
+              <option></option>
+              <option>0</option>
+              <option>1</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <label>Infiltrazione eseguita?</label>
+          <select id="fldInfil">
+            <option></option>
+            <option>No</option>
+            <option>Sì</option>
+          </select>
+        </div>
+        <div id="infilDetails" style="display:none;">
+          <div class="row">
+            <label>Tipo Acido Ialuronico</label>
+            <select id="fldAI">
+              <option></option>
+              <option>Basso PM</option>
+              <option>Medio PM</option>
+              <option>Alto PM</option>
+              <option>Cross-linkato</option>
+            </select>
+          </div>
+          <div class="row">
+            <label>Cortisonico</label>
+            <select id="fldCS">
+              <option></option>
+              <option>Nessuno</option>
+              <option>Triamcinolone acetonide</option>
+              <option>Triamcinolone esacetonide</option>
+            </select>
+          </div>
+          <div class="row">
+            <label>Volume (ml)</label>
+            <input id="fldVolume" type="number" step="0.1" min="0">
+          </div>
+        </div>
+        <div class="row" style="margin-top:6px;">
+          <button type="button" onclick="salvaArticolazione()">Salva articolazione</button>
+          <button type="button" class="outline" onclick="resetArticolazione()">Reset</button>
+        </div>
+      </div>
+      <div id="legend">
+        <div class="legend-item">
+          <div class="color-dot c-tender"></div>Tender
+        </div>
+        <div class="legend-item">
+          <div class="color-dot c-swollen"></div>Swollen
+        </div>
+        <div class="legend-item">
+          <div class="color-dot c-infil"></div>Infiltrata
+        </div>
+        <div class="legend-item">
+          <div class="color-dot c-clear"></div>Non valutata
+        </div>
+      </div>
+    </div>
+    <div class="small-note">* ATM e anche incluse come opzione extra. Le MCF1–5 e PIP2–5 seguono standard 66/68.</div>
+    </section>
+
+    <!-- REFERTO -->
+    <h2>Referto Ecografico & Infiltrativo</h2>
+    <section class="box" id="referto-area">
+      <div class="flex">
+        <button type="button" id="generateReportBtn">Genera Referto</button>
+        <button type="button" class="outline" onclick="copiaReferto()">Copia Referto</button>
+        <button type="button" class="secondary" onclick="salvaVisita()">Salva Visita</button>
+      </div>
+      <label style="margin-top:10px;">Testo Referto</label>
+      <textarea id="refertoText" placeholder="Il referto verrà generato qui..."></textarea>
+      <!-- Rimosso il pannello Referto Ecografico (auto-aggiornato) -->
+    </section>
+
+    <!-- STORICO -->
+    <h2>Storico Visite</h2>
+    <section class="box" id="storicoContainer" style="display:none;">
+      <div class="flex">
+        <div>
+          <label>Dal</label><input type="date" id="filtroDal">
+        </div>
+        <div>
+          <label>Al</label><input type="date" id="filtroAl">
+        </div>
+        <button type="button" onclick="filtraStorico()">Filtra</button>
+      </div>
+      <div id="storico-list"></div>
+    </section>
+    <button type="button" id="nuovaVisitaBtn" class="outline" onclick="nuovaVisita()"></button>
+    <button type="button" onclick="toggleStorico()" style="position:relative;float:right;margin-top:-60px;">Storico
+      visite</button>
+
+    <!-- Bottone Esporta per data centrato sotto Storico Visite -->
+    <div style="text-align: center; margin-top: 10px;">
+      <button onclick="toggleExportMenu()" class="esporta-data-btn">📤 Esporta per data</button>
+    </div>
+    <div id="exportMenu" style="display:none; border:1px solid #ccc; padding:10px; margin-top:5px;">
+      <label for="exportDal">Dal</label>
+      <input type="date" id="exportDal">
+      <label for="exportAl">Al</label>
+      <input type="date" id="exportAl">
+      <button onclick="exportVisitsByDate()">Esporta in Excel</button>
+    </div>
+    <!-- END main content -->
+    </main>
+
+    <!-- JavaScript per Esporta per data -->
+    <script>
+      function toggleExportMenu() {
+        const menu = document.getElementById('exportMenu');
+        menu.style.display = (menu.style.display === 'none' || menu.style.display === '') ? 'block' : 'none';
+      }
+
+      // Esporta tutte le visite dallo storico comprese tra due date, senza duplicati
+      function exportVisitsByDate() {
+        const dal = document.getElementById('exportDal').value;
+        const al = document.getElementById('exportAl').value;
+        if (!dal || !al) {
+          alert("Seleziona entrambe le date.");
+          return;
+        }
+        // Recupera le visite dallo storico (dal localStorage)
+        let storicoVisite = [];
+        try {
+          storicoVisite = JSON.parse(localStorage.getItem(VISITS_KEY)) || [];
+        } catch (e) {
+          storicoVisite = [];
+        }
+        // Filtra tra le date
+        const datiFiltrati = storicoVisite.filter(v => {
+          // Data visita può essere in v.dataVisita o v.data
+          const data = new Date(v.dataVisita || v.data);
+          return data >= new Date(dal) && data <= new Date(al);
+        });
+        // Deduplica per ID paziente + data visita
+        scriviVisiteInCSV(datiFiltrati);
+      }
+    </script>
+
+    <script>
+      /* ===============================
+         STATO GLOBALE
+      ================================== */
+      const articolazioniState = {};
+      const datiArticolazioni = {};
+      let currentJoint = null;
+      const VISITS_KEY = "reuma_visite";
+
+      const jointLabels = {
+        atm_sx: "articolazione temporo-mandibolare sinistra",
+        atm_dx: "articolazione temporo-mandibolare destra",
+        tmj_sx: "articolazione temporo-mandibolare sinistra",
+        tmj_dx: "articolazione temporo-mandibolare destra",
+        scj_sx: "sterno-clavicolare sinistra",
+        scj_dx: "sterno-clavicolare destra",
+        acj_sx: "acromion-clavicolare sinistra",
+        acj_dx: "acromion-clavicolare destra",
+        hip_sx: "anca sinistra (hip sx)",
+        hip_dx: "anca destra (hip dx)",
+        tarsus_sx: "tarsus/midfoot sinistro",
+        tarsus_dx: "tarsus/midfoot destro",
+        spalla_sx: "spalla sinistra", spalla_dx: "spalla destra",
+        gomito_sx: "gomito sinistro", gomito_dx: "gomito destro",
+        polso_sx: "polso sinistro", polso_dx: "polso destro",
+        anca_sx: "anca sinistra", anca_dx: "anca destra",
+        ginocchio_sx: "ginocchio sinistro", ginocchio_dx: "ginocchio destro",
+        caviglia_sx: "caviglia sinistra", caviglia_dx: "caviglia destra",
+        mcf1_sx: "1ª metacarpo-falangea mano sinistra",
+        mcf2_sx: "2ª metacarpo-falangea mano sinistra",
+        mcf3_sx: "3ª metacarpo-falangea mano sinistra",
+        mcf4_sx: "4ª metacarpo-falangea mano sinistra",
+        mcf5_sx: "5ª metacarpo-falangea mano sinistra",
+        mcf1_dx: "1ª metacarpo-falangea mano destra",
+        mcf2_dx: "2ª metacarpo-falangea mano destra",
+        mcf3_dx: "3ª metacarpo-falangea mano destra",
+        mcf4_dx: "4ª metacarpo-falangea mano destra",
+        mcf5_dx: "5ª metacarpo-falangea mano destra",
+        pip2_sx: "2ª interfalangea prossimale mano sinistra",
+        pip3_sx: "3ª interfalangea prossimale mano sinistra",
+        pip4_sx: "4ª interfalangea prossimale mano sinistra",
+        pip5_sx: "5ª interfalangea prossimale mano sinistra",
+        pip2_dx: "2ª interfalangea prossimale mano destra",
+        pip3_dx: "3ª interfalangea prossimale mano destra",
+        pip4_dx: "4ª interfalangea prossimale mano destra",
+        pip5_dx: "5ª interfalangea prossimale mano destra",
+        mtf1_sx: "1ª metatarso-falangea piede sinistro",
+        mtf2_sx: "2ª metatarso-falangea piede sinistro",
+        mtf3_sx: "3ª metatarso-falangea piede sinistro",
+        mtf4_sx: "4ª metatarso-falangea piede sinistro",
+        mtf5_sx: "5ª metatarso-falangea piede sinistro",
+        mtf1_dx: "1ª metatarso-falangea piede destro",
+        mtf2_dx: "2ª metatarso-falangea piede destro",
+        mtf3_dx: "3ª metatarso-falangea piede destro",
+        mtf4_dx: "4ª metatarso-falangea piede destro",
+        mtf5_dx: "5ª metatarso-falangea piede destro"
+      };
+
+      function todayISO() {
+        const d = new Date();
+        return d.toISOString().slice(0, 10);
+      }
+      document.getElementById('dataVisita').value = todayISO();
+
+      /* ===============================
+         ANAGRAFICA PARSER
+      ================================== */
+      function parseAnagrafica() {
+        const raw = document.getElementById('anagraficaRaw').value;
+        if (!raw.trim()) return;
+        const pazRegex = /Paziente\s+([A-ZÀ-Ü'’\-]+)\s+([A-ZÀ-Ü'’\-]+)/i;
+        const nascRegex = /Nascita\s+(\d{2}\/\d{2}\/\d{4})/i;
+        const cfRegex = /Codice\s+Fiscale\s+([A-Z0-9]{16})/i;
+        const accRegex = /Numero\s+Accesso\s+([\d/]+)/i;
+        const telRegex = /Telefono\s+([\d\s]+)/i;
+        const mP = raw.match(pazRegex);
+        if (mP) { document.getElementById('cognome').value = capitalize(mP[1]); document.getElementById('nome').value = capitalize(mP[2]); }
+        const mN = raw.match(nascRegex);
+        if (mN) {
+          const parts = mN[1].split('/');
+          document.getElementById('dataNascita').value = parts.reverse().join('-');
+        }
+        const mCF = raw.match(cfRegex);
+        if (mCF) document.getElementById('cf').value = mCF[1].toUpperCase();
+        const mAcc = raw.match(accRegex);
+        if (mAcc) document.getElementById('numeroAccesso').value = mAcc[1];
+        const mTel = raw.match(telRegex);
+        if (mTel) document.getElementById('telefono').value = mTel[1].replace(/\s+/g, '');
+        const pid = (document.getElementById('cf').value || (document.getElementById('cognome').value + document.getElementById('nome').value)).substring(0, 12).toUpperCase();
+        document.getElementById('patientId').value = pid;
+      }
+      function clearAnagrafica() {
+        ['anagraficaRaw', 'nome', 'cognome', 'dataNascita', 'cf', 'numeroAccesso', 'telefono', 'patientId'].forEach(id => document.getElementById(id).value = "");
+        // Reset anche il colore del fill delle articolazioni SVG
+        Object.keys(articolazioniState).forEach(k => delete articolazioniState[k]);
+        document.querySelectorAll('#svg-omino circle.joint').forEach(circle => {
+          circle.setAttribute("fill", "transparent");
+        });
+      }
+      function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : s; }
+
+      // ===============================
+      //   CLICK ARTICOLAZIONI SVG - MODALE
+      // ===============================
+      // Mostra tendina con campi ecografici personalizzati in base all'articolazione
+      function mostraTendina(articolazione) {
+        // articolazione.nome deve essere il nome standardizzato (es: "ginocchio", "spalla", "gomito", "mano", "piede")
+        const campi = ecografiaCampi[articolazione.nome] || ['GS', 'PD', 'Versamento'];
+        // Qui puoi aggiornare il DOM per mostrare solo i campi previsti da campi[]
+        // (Es: nascondi/mostra select/row per GS, PD, Versamento, etc.)
+      }
+      function openModalArticolazione(joint) {
+        currentJoint = joint;
+        const modal = document.getElementById('modalArticolazione');
+        const title = document.getElementById('modalArticolazioneTitle');
+        title.textContent = "Articolazione: " + (jointLabels[joint] || joint);
+        // Precarica valori se già presenti
+        const st = articolazioniState[joint] || {};
+        const form = document.getElementById('formArticolazione');
+        // Set form fields
+        Array.from(form.elements).forEach(el => {
+          if (el.name) {
+            let val = st[el.name];
+            if (val === undefined && el.type === "number") val = "";
+            el.value = val !== undefined ? val : "";
+          }
+        });
+        // Mostra dettagli infiltrazione se serve
+        document.getElementById('modalInfiltrazioneDettagli').style.display = (form.infiltrazione.value === "Sì") ? "block" : "none";
+        modal.style.display = "flex";
+        setTimeout(() => { form.elements[0].focus(); }, 100);
+      }
+      function closeModalArticolazione() {
+        document.getElementById('modalArticolazione').style.display = "none";
+      }
+      function resetModalArticolazione() {
+        if (!currentJoint) return;
+        delete articolazioniState[currentJoint];
+        closeModalArticolazione();
+        colorJoint(currentJoint);
+        updateTjcSjcbadge();
+        updateRefertoEcografico();
+      }
+
+      <script>
+        function resetJointColors() {
+          document.querySelectorAll('circle.joint').forEach(circle => {
+            circle.setAttribute('fill', 'transparent');
+          });
+}
+    </script>
+
+    <script>
+        // === Utilities ===
+        function todayISO(){
+  const d=new Date();
+        return d.toISOString().slice(0,10);
+}
+
+// Ensure default visit date
+document.addEventListener('DOMContentLoaded', () => {
+  const dv = document.getElementById('dataVisita');
+        if (dv && !dv.value) dv.value = todayISO();
+});
+
+        // === Global state ===
+        const articolazioniState = window.articolazioniState || { };
+        let currentJoint = null;
+
+        // === Modal handling ===
+        function openModalArticolazione(jointId) {
+          currentJoint = jointId;
+        const modal = document.getElementById('modalArticolazione');
+        const title = document.getElementById('modalArticolazioneTitle');
+        title.textContent = 'Articolazione: ' + (jointId || '');
+        const form = document.getElementById('formArticolazione');
+        const st = articolazioniState[jointId] || { };
+  Array.from(form.elements).forEach(el => {
+    if (!el.name) return;
+        el.value = (st[el.name] ?? '');
+  });
+        document.getElementById('modalInfiltrazioneDettagli').style.display = (form.infiltrazione.value === 'Sì') ? 'block' : 'none';
+        modal.style.display = 'flex';
+  setTimeout(()=>{form.elements[0]?.focus(); }, 50);
+}
+        function closeModalArticolazione(){
+          document.getElementById('modalArticolazione').style.display = 'none';
+}
+        function resetModalArticolazione(){
+  if (!currentJoint) return;
+        delete articolazioniState[currentJoint];
+        colorJoint(currentJoint);
+        closeModalArticolazione();
+}
+
+        // === Color logic ===
+        function colorJoint(jointId){
+  const el = document.getElementById(jointId);
+        if (!el) return;
+        const st = articolazioniState[jointId];
+        let fill = 'transparent';
+        if (st) {
+    if (st.infiltrazione === 'Sì') fill = getComputedStyle(document.documentElement).getPropertyValue('--c-infil') || '#0ABAB5';
+        else if (st.swollen === 'Sì') fill = '#f9a825';
+        else if (st.tender === 'Sì') fill = '#c62828';
+  }
+        el.setAttribute('fill', fill);
+}
+
+// === Wire up listeners ===
+document.addEventListener('DOMContentLoaded', () => {
+          // Click on joints in inline SVG
+          document.querySelectorAll('svg circle.joint').forEach(circle => {
+            circle.style.cursor = 'pointer';
+            circle.addEventListener('click', () => {
+              const id = circle.getAttribute('id') || circle.getAttribute('data-joint');
+              if (id) openModalArticolazione(id);
+            });
+          });
+        // Nuova visita
+        document.getElementById('nuovaVisitaBtn')?.addEventListener('click', nuovaVisita);
+        // Genera referto
+        document.getElementById('generateReportBtn')?.addEventListener('click', generateReferto);
+        // Modal form handlers
+        const form = document.getElementById('formArticolazione');
+  form?.addEventListener('submit', (e) => {
+          e.preventDefault();
+        if (!currentJoint) return;
+        const data = Object.fromEntries(new FormData(form).entries());
+        articolazioniState[currentJoint] = data;
+        colorJoint(currentJoint);
+        closeModalArticolazione();
+  });
+  document.getElementById('btnResetModalArt')?.addEventListener('click', (e) => {
+          e.preventDefault();
+        resetModalArticolazione();
+  });
+        const fldInf = document.getElementById('fldModalInfiltrazione');
+  if (fldInf) fldInf.addEventListener('change', () => {
+          document.getElementById('modalInfiltrazioneDettagli').style.display = (fldInf.value === 'Sì') ? 'block' : 'none';
+  });
+});
+
+        // === Nuova visita ===
+        function nuovaVisita() {
+          document.querySelectorAll('input, textarea').forEach(el => el.value = '');
+  Object.keys(articolazioniState).forEach(k => delete articolazioniState[k]);
+        resetJointColors();
+        const dv = document.getElementById('dataVisita');
+        if (dv) dv.value = todayISO();
+}
+
+        // === Generazione referto ===
+        function generateReferto(){
+  const nome = document.getElementById('nome')?.value || '';
+        const cognome = document.getElementById('cognome')?.value || '';
+        const dataVisita = document.getElementById('dataVisita')?.value || todayISO();
+        const lines = [];
+        lines.push(`Visita ecografica del ${dataVisita} – Paziente: ${cognome} ${nome}`.trim());
+
+        const joints = Object.keys(articolazioniState);
+        if (!joints.length) {
+          lines.push('Esame: non risultano articolazioni selezionate.');
+  } else {
+          lines.push('Dettaglio articolazioni:');
+    joints.forEach(j => {
+      const s = articolazioniState[j] || { };
+        const parts = [];
+        if (s.tender) parts.push(`Tender: ${s.tender}`);
+        if (s.swollen) parts.push(`Swollen: ${s.swollen}`);
+        const eco = [];
+        if (s.gs) eco.push(`GS ${s.gs}`);
+        if (s.pd) eco.push(`PD ${s.pd}`);
+        if (s.versamento) eco.push(`Vers ${s.versamento}`);
+        if (s.cisti) eco.push(`Cisti ${s.cisti}`);
+        if (s.osteofiti) eco.push(`Osteofiti ${s.osteofiti}`);
+        if (s.cartilagine) eco.push(`Cartilagine ${s.cartilagine}`);
+        if (s.menischi) eco.push(`Menischi ${s.menischi}`);
+        if (s.cppd) eco.push(`CPPD ${s.cppd}`);
+        if (eco.length) parts.push('Eco: ' + eco.join(' '));
+        if (s.infiltrazione === 'Sì') {
+        const inf = [];
+        if (s.ai) inf.push(`AI: ${s.ai}`);
+        if (s.cortisone) inf.push(`CS: ${s.cortisone}`);
+        if (s.volume) inf.push(`Vol: ${s.volume} ml`);
+        parts.push('Infiltrazione: ' + (inf.join(', ') || 'eseguita'));
+      }
+        lines.push(`- ${j}: ${parts.join(' | ')}`);
+    });
+  }
+  document.getElementById('refertoText').value = lines.join('\n');
+}
+    </script>
+
+    <script>
+        // Funzione comune per scrivere visite in CSV evitando duplicati
+        function scriviVisiteInCSV(visiteArray) {
+  if (!visiteArray || visiteArray.length === 0) {
+          alert("Nessuna visita da esportare.");
+        return;
+  }
+        // Header CSV coerente con quello usato in precedenza
+        const header = [
+        "ID Paziente", "Nome", "Cognome", "Data di nascita", "Telefono", "Accesso", "Data visita",
+        "VAS dolore", "Dolore notturno", "PGA", "PhGA", "Kellgren-Lawrence", "CPPD radiografica",
+        "WOMAC pain", "WOMAC stiffness", "WOMAC physical function", "EUROQoL-5D",
+        "Analgesico assunto", "N° compresse settimana", "Altra diagnosi reumatologica", "Clinimetria",
+        "Coinvolgimento articolazione target", "Eventi avversi", "Referto ecografico",
+        "Inizio sintomi", "Data ultima RX", "KL Precedente", "Ecografo", "Sonda",
+        "Sede infiltrazione", "AI tipo", "AI marca", "CS associato", "Volume iniettato (ml)",
+        "Entesite - sede", "Entesite - ispessimento", "Entesite - inserzione", "Entesite - PD", "Entesite - calcificazioni", "Entesite - erosioni",
+        "Lista articolazioni con dati ecografici"
+        ];
+
+        // Recupera il file CSV esistente se disponibile (solo in ambiente browser: localStorage non gestisce file, quindi simuliamo con download)
+        // Per evitare duplicati: carica lo storico, crea una mappa per chiave ID paziente+data visita
+        let visiteEsistenti = [];
+        let mappa = { };
+  // In browser, non si può leggere file locale, quindi usiamo localStorage come "database" delle visite esportate, se serve
+  // Ma per esportazione CSV, si genera sempre un nuovo file da tutte le visite uniche (non append)
+  // Quindi: se ci sono visite già esportate, non si possono leggere da file, quindi si parte solo da visiteArray
+  // Se si vuole evitare duplicati tra visiteArray e storico locale, si può unire con lo storico (opzionale)
+  // Qui la logica: se tra visiteArray ci sono più visite con stesso ID paziente e stessa data visita, tiene solo l'ultima
+  // Se si esporta una visita già presente, la sostituisce
+  // Crea una mappa per chiave univoca
+  visiteArray.forEach(v => {
+          // Chiave: ID paziente + data visita (o, se presente, un id univoco della visita)
+          let key = (v.id || v.patientId || v["ID Paziente"] || "") + "|" + (v.data || v.dataVisita || v["Data visita"] || "");
+        mappa[key] = v;
+  });
+        // Trasforma in array deduplicato
+        const visiteFinali = Object.values(mappa);
+  // Crea righe CSV
+  const righe = visiteFinali.map((visita) => {
+    const dati = visita.dati || visita || { };
+        const ecografia = visita.ecografia || [];
+        const entesite = visita.entesiti || [];
+        return [
+        visita.id || dati.patientId || "",
+        dati.nome || visita.nome || "", dati.cognome || visita.cognome || "", dati.dataNascita || visita.dataNascita || "", dati.telefono || visita.telefono || "", dati.accesso || visita.accesso || "", visita.data || visita.dataVisita || "",
+        dati.vasDolore || visita.vasDolore || "", dati.doloreNotturno || visita.doloreNotturno || "", dati.pga || visita.pga || "", dati.phga || visita.phga || "", dati.kellgren || visita.kellgren || "", dati.cppdRx || visita.cppdRx || "",
+        dati.womacDolore || visita.womacDolore || "", dati.womacRigidita || visita.womacRigidita || "", dati.womacFunzione || visita.womacFunzione || "", dati.euroqol || visita.euroqol || "",
+        dati.analgesico || visita.analgesico || "", dati.nCompresse || visita.nCompresse || "", dati.diagnosiReumatologica || visita.diagnosiReumatologica || "", dati.clinimetria || visita.clinimetria || "",
+        dati.articolazioneTarget || visita.articolazioneTarget || "", dati.eventiAvversi || visita.eventiAvversi || "", visita.referto || visita.refertoEcografico || "",
+        dati.inizioSintomi || visita.inizioSintomi || "", dati.dataUltimaRx || visita.dataUltimaRx || "", dati.klPrecedente || visita.klPrecedente || "", dati.ecografo || visita.ecografo || "", dati.sonda || visita.sonda || "",
+        dati.sedeInfiltrazione || visita.sedeInfiltrazione || "", dati.tipoAI || visita.tipoAI || "", dati.marcaAI || visita.marcaAI || "", dati.csAssociato || visita.csAssociato || "", dati.volumeIniettato || visita.volumeIniettato || "",
+      (entesite && entesite.length ? entesite.map(e => `${e.sede} (Isp: ${e.ispessimento}, Ins: ${e.inserzione}, PD: ${e.pd}, Cal: ${e.calcificazioni}, Ero: ${e.erosioni})`).join(" | ") : ""),
+      (ecografia && ecografia.length ? ecografia.map(e => `${e.nome}: GS${e.gs} PD${e.pd} V${e.versamento} Cisti${e.cisti} CPPD${e.cppd} O${e.osteofiti} C${e.cartilagine} M${e.menischi}`).join(" | ") : "")
+        ];
+  });
+  const contenutoCSV = [header, ...righe].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+        // In browser: crea Blob e simula download
+        const blob = new Blob([contenutoCSV], {type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "ambulatorio ecografia dataset.csv";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+}
+
+        // Ricava dati della visita corrente dai campi del form
+        // (Qui si assume che ci sia una funzione getVisitaCorrente() che restituisce la visita corrente in formato oggetto)
+        function getVisitaCorrente() {
+    // Ricava i dati dal DOM
+    const dati = {
+          nome: document.getElementById('nome').value,
+        cognome: document.getElementById('cognome').value,
+        dataNascita: document.getElementById('dataNascita').value,
+        cf: document.getElementById('cf').value,
+        accesso: document.getElementById('numeroAccesso').value,
+        telefono: document.getElementById('telefono').value,
+        patientId: document.getElementById('patientId').value,
+        vasDolore: document.getElementById('vas').value,
+        doloreNotturno: document.getElementById('doloreNotturno').value,
+        pga: document.getElementById('pga').value,
+        phga: document.getElementById('phga').value,
+        kellgren: document.getElementById('kl').value,
+        cppdRx: document.getElementById('cppdRx').value,
+        womacDolore: document.getElementById('womacPain').value,
+        womacRigidita: document.getElementById('womacStiff').value,
+        womacFunzione: document.getElementById('womacFunc').value,
+        euroqol: document.getElementById('eq5d').value,
+        analgesico: document.getElementById('analgesici').value,
+        nCompresse: "", // non presente nell'interfaccia, placeholder
+        diagnosiReumatologica: document.getElementById('altraDx').value,
+        clinimetria: "", // non presente, placeholder
+        articolazioneTarget: document.getElementById('targetJoint').value,
+        eventiAvversi: document.getElementById('eventiAvversi').value,
+        inizioSintomi: document.getElementById('inizioSintomi').value,
+        dataUltimaRx: document.getElementById('dataUltimaRx').value,
+        klPrecedente: document.getElementById('klPrecedente').value,
+        ecografo: document.getElementById('ecografo').value,
+        sonda: document.getElementById('sonda').value,
+        sedeInfiltrazione: "", // non presente, placeholder
+        tipoAI: "", // non presente, placeholder
+        marcaAI: "", // non presente, placeholder
+        csAssociato: "", // non presente, placeholder
+        volumeIniettato: "" // non presente, placeholder
+    };
+        // Ricava le articolazioni e dati eco/infiltrazione se disponibili
+        // Qui si assume che articolazioniState/ecografia/entesiti siano globali
+        // Per ora lasciamo vuoti i campi ecografia/entesiti
+        const referto = document.getElementById('refertoText').value;
+        const dataVisita = document.getElementById('dataVisita').value;
+        return {
+          id: dati.patientId,
+        dati: dati,
+        data: dataVisita,
+        referto: referto,
+        ecografia: [], // TODO: popolare se serve
+        entesiti: []
+    };
+  }
+  // const visitaCorrente = getVisitaCorrente();
+  // scriviVisiteInCSV([visitaCorrente]);
+}
+    </script>
+
+</body>
+
+</html>
